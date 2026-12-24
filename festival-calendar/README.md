@@ -71,14 +71,19 @@ QA 검증 항목 (모두 통과 확인):
 ## 배포
 
 `web-tools/hub/`(저장소 `minsuk6474-tech/minsuk6474-tech.github.io` 체크아웃)의 `festival-calendar/` 하위 폴더에
-이 폴더의 배포 파일을 복사한 뒤 커밋·푸시합니다. (`.gitignore` 대상인 `preview/`, `preview.png`, `scripts/qa_screenshot.py`, `scripts/import_data.py` 제외)
+이 폴더의 배포 파일을 복사한 뒤 커밋·푸시합니다. (`.gitignore` 대상인 `preview/`, `preview.png`, `scripts/`, `.gitignore` 제외 — `scripts/` 에는 개인·회사 정보 차단 검사 목록이 들어 있어 공개 배포하지 않습니다)
 
 ```bash
-rsync -a --delete \
-  --exclude '.git' --exclude 'preview' --exclude 'preview.png' --exclude '__pycache__' \
-  --exclude 'scripts/qa_screenshot.py' --exclude 'scripts/import_data.py' --exclude '.gitignore' \
-  web-tools/festival-calendar/ web-tools/hub/festival-calendar/
-cd web-tools/hub && git add -A && git commit -m "feat: 2호 웹툴 전국 지역 축제 캘린더 추가" && git push origin main
+cd web-tools
+python3 - <<'EOF'
+import shutil
+from pathlib import Path
+dst = Path('hub/festival-calendar')
+if dst.exists(): shutil.rmtree(dst)
+shutil.copytree('festival-calendar', dst, ignore=shutil.ignore_patterns(
+    '.git', 'preview', 'preview.png', '__pycache__', 'scripts', '.gitignore', '*.pyc'))
+EOF
+cd hub && git add -A && git commit -m "feat: 2호 웹툴 전국 지역 축제 캘린더 추가" && git push origin main
 ```
 
 - 커밋 작성자: `minsuk6474-tech` (회사명·실명·연락처·본업 정보 없음)
